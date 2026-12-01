@@ -10,7 +10,7 @@
 -keep @org.springframework.stereotype.* class * { *; }
 -keep @org.springframework.web.bind.annotation.* class * { *; }
 
-# Protege suas classes de dados e utilidades (bib-fulcro e bib-lista)
+# Protege suas classes de dados e utilidades (bib-controlador e bib-modelo)
 -keep class org.json.** { *; }
 
 

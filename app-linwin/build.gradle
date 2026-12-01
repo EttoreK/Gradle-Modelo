@@ -1,6 +1,0 @@
-// Declaração dos plugins da app
-plugins {
-    alias libs.plugins.buildLogicCppDesktopApp // plugin para configurações gerais do app
-}
-// Bibliotecas para serem usadas no código
-// dependencies {}

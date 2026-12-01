@@ -1,0 +1,10 @@
+// Declaração dos plugins do controlador
+plugins {
+    alias libs.plugins.buildLogicJavaBibActions // plugin próprio para configurar bibliotecas java
+    // alias(libs.plugins.buildLogicCppBibApp)
+}
+// Bibliotecas para serem usadas no código
+dependencies {
+    api project(subprojModelo) // api pega dados e compartilha
+    // cppBib projects.bibModelo
+}

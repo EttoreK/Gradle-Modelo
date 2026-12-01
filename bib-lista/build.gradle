@@ -1,6 +1,0 @@
-// Declaração dos plugins do lista
-plugins {
-    alias libs.plugins.buildLogicJavaBibActions // plugin próprio para configurar bibliotecas java
-}
-// Bibliotecas para serem usadas no código
-// dependencies {}

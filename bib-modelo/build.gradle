@@ -1,8 +1,7 @@
-// Declaração dos plugins do fulcro
+// Declaração dos plugins do modelo
 plugins {
     alias libs.plugins.buildLogicJavaBibActions // plugin próprio para configurar bibliotecas java
+    // alias(libs.plugins.buildLogicCppBibApp)
 }
 // Bibliotecas para serem usadas no código
-dependencies {
-    api project(subprojLista) // api pega dados e compartilha
-}
+// dependencies {}
