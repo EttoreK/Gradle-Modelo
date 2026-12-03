@@ -22,7 +22,7 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/app-linwin/src/main/headers",
+                "${workspaceFolder}/app-elfwin/src/main/headers",
                 "C:/msys64/mingw32/include"
             ],
             "defines": [

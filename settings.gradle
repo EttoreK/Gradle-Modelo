@@ -31,7 +31,7 @@ buildscript {
 
         if (id && ver) {
             // Formato obrigatório para o portal de plugins via Maven "id:id+pluginGradle:ver"
-            classpath String.join(subprojAppAosp[0], id, id + pluginGradle, ver)
+            classpath String.join(subprojAppDalvik[0], id, id + pluginGradle, ver)
         } else { throw new GradleException() }
     }
 }
@@ -57,9 +57,9 @@ enableFeaturePreview(typesafeProjectAccessors)
 rootProject.name = settingsDir.name // nome do diretório do projeto/diretório raiz
 // Nomes dos diretórios do código do app
 include(
-    subprojAppElf, 
-    subprojAppAosp,
+    subprojAppDalvik,
     subprojAppDarwin,
+    subprojAppElfwin, 
     subprojAppWeb, 
     subprojControlador,
     subprojModelo
