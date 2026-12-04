@@ -4,5 +4,5 @@ plugins {
 }
 // Bibliotecas para serem usadas no código
 dependencies {
-    implementation project(subprojFulcro) // projetos sem acesso às dependências
+    implementation projects.bibControlador // projetos sem acesso às dependências
 }

@@ -5,6 +5,6 @@ plugins {
 }
 // Bibliotecas para serem usadas no código
 dependencies {
-    api project(subprojModelo) // api pega dados e compartilha
+    api projects.bibModelo // api pega dados e compartilha
     // cppBib projects.bibModelo
 }

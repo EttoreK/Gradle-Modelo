@@ -1,6 +1,10 @@
 // Administração de dependências
 pluginManagement {
-    includeBuild buildlogicNome // dependência para lógica de build
+    settingsDir.listFiles { File dir ->
+        dir.isDirectory() && new File(
+            dir, org.gradle.api.initialization.Settings.DEFAULT_SETTINGS_FILE
+        ).isFile()
+    }?.sort { it.name }?.each { includeBuild(it.name) } // dependência para lógica de build
     // Aonde buscar para cumprir as dependências
     repositories {
         google() // repositório oficial do google
@@ -15,9 +19,11 @@ buildscript {
         File tomlArq = new File(rootDir, settings.libsDir).canonicalFile
         if (!tomlArq.exists()) return [id: null, ver: null]
         String txt = tomlArq.text
-        java.util.regex.Matcher pId = (txt =~ /(?m)^\s*${nomePlugin}\s*=\s*\{.*id\s*=\s*"([^"]+)"/)
-        java.util.regex.Matcher pVer = (txt =~ /(?m)^\s*${nomePlugin}\s*=\s*"([^"]+)"/)
-        return [ id: pId.find() ? pId.group(1) : null, ver: pVer.find() ? pVer.group(1) : null ]
+        String id = txt.find(~/(?m)^\s*${nomePlugin}\s*=\s*\{.*id\s*=\s*"([^"]+)"/) { _, valor -> 
+            valor 
+        }
+        String ver = txt.find(~/(?m)^\s*${nomePlugin}\s*=\s*"([^"]+)"/) { _, valor -> valor }
+        return [ id: id, ver: ver ]
     }
     repositories {
         google() // repositório oficial do google
@@ -31,7 +37,7 @@ buildscript {
 
         if (id && ver) {
             // Formato obrigatório para o portal de plugins via Maven "id:id+pluginGradle:ver"
-            classpath String.join(subprojAppDalvik[0], id, id + pluginGradle, ver)
+            classpath String.join(org.gradle.api.Project.PATH_SEPARATOR, id, id + pluginGradle, ver)
         } else { throw new GradleException() }
     }
 }
@@ -46,21 +52,19 @@ dependencyResolutionManagement {
     }
 }
 // Aplicação do plugin toolchains.foojay-resolver-convention
-apply plugin: ((new File(rootDir, settings.libsDir).canonicalFile.text =~ (
-    /(?m)^\s*${pluginToolchain}\s*=\s*\{.*id\s*=\s*"([^"]+)"/
-)).findResult { it[1] })
+apply plugin: new File(rootDir, settings.libsDir).canonicalFile.text.find(
+    ~/(?m)^\s*${pluginToolchain}\s*=\s*\{.*id\s*=\s*"([^"]+)"/,
+    { _, id -> id }
+)
 
 enableFeaturePreview(enchancedGrphOrdering)
 enableFeaturePreview(noParentProjects)
 enableFeaturePreview(typesafeProjectAccessors)
 
 rootProject.name = settingsDir.name // nome do diretório do projeto/diretório raiz
-// Nomes dos diretórios do código do app
-include(
-    subprojAppDalvik,
-    subprojAppDarwin,
-    subprojAppElfwin, 
-    subprojAppWeb, 
-    subprojControlador,
-    subprojModelo
-)
+// Nomes dos diretórios dos subprojetos são descobertos dinamicamente
+settingsDir.listFiles { File dir ->
+    dir.isDirectory() &&
+    new File(dir, org.gradle.api.Project.DEFAULT_BUILD_FILE).isFile() &&
+    !new File(dir, org.gradle.api.initialization.Settings.DEFAULT_SETTINGS_FILE).isFile()
+}?.sort { it.name }?.each { include(it.name) }
