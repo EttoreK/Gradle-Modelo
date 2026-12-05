@@ -14,14 +14,22 @@ pluginManagement {
 buildscript {
     // Pega informações do plugin definido em libs.versions.toml
     Closure<Map<String, String>> pegaPlugin = { String nomePlugin ->
-        File tomlArq = new File(rootDir, settings.libsDir).canonicalFile
-        if (!tomlArq.exists()) return [id: null, ver: null]
+        String propsRaiz = org.gradle.api.Project.GRADLE_PROPERTIES
+        File tomlArq = new File(
+            settingsDir, propsRaiz.takeWhile { (it as char).isLetter() }
+        ).listFiles { File arq -> arq.isFile() && arq.name.startsWith(
+            settings.dependencyResolutionManagement.defaultLibrariesExtensionName.get().concat(
+                propsRaiz.find { !(it as char).isLetter() }
+            )
+        )}?.sort { it.name }?.first()
+
+        if (!tomlArq?.exists()) return [modulo: null, ver: null]
         String txt = tomlArq.text
-        String id = txt.find(~/(?m)^\s*${nomePlugin}\s*=\s*\{.*id\s*=\s*"([^"]+)"/) { _, valor -> 
-            valor 
+        String modulo = txt.find(~/(?m)^\s*${nomePlugin}\s*=\s*\{.*module\s*=\s*"([^"]+)"/) {
+            _, valor -> valor
         }
         String ver = txt.find(~/(?m)^\s*${nomePlugin}\s*=\s*"([^"]+)"/) { _, valor -> valor }
-        return [ id: id, ver: ver ]
+        return [ modulo: modulo, ver: ver ]
     }
     repositories {
         google() // repositório oficial do google
@@ -30,12 +38,12 @@ buildscript {
     }
     dependencies {
         Map<String, String> pluginMap = pegaPlugin(pluginToolchain)
-        String id = pluginMap.id
+        String modulo = pluginMap.modulo
         String ver = pluginMap.ver
 
-        if (id && ver) {
+        if (modulo && ver) {
             // Formato obrigatório para o portal de plugins via Maven "id:id+pluginGradle:ver"
-            classpath String.join(org.gradle.api.Project.PATH_SEPARATOR, id, id + pluginGradle, ver)
+            classpath String.join(org.gradle.api.Project.PATH_SEPARATOR, modulo, ver)
         } else { throw new GradleException() }
     }
 }
@@ -50,9 +58,18 @@ dependencyResolutionManagement {
     }
 }
 // Aplicação do plugin toolchains.foojay-resolver-convention
-apply plugin: new File(rootDir, settings.libsDir).canonicalFile.text.find(
-    ~/(?m)^\s*${pluginToolchain}\s*=\s*\{.*id\s*=\s*"([^"]+)"/,
-    { _, id -> id }
+String propsRaiz = org.gradle.api.Project.GRADLE_PROPERTIES 
+apply plugin: (
+    (new File(settingsDir, propsRaiz.takeWhile { (it as char).isLetter() }).listFiles { File arq ->
+        arq.isFile() && arq.name.startsWith(
+            dependencyResolutionManagement.defaultLibrariesExtensionName.get().concat(
+                propsRaiz.find { !(it as char).isLetter() }
+            )
+        )
+    }?.sort { it.name }?.first()).text.find(
+        ~/(?m)^\s*${pluginToolchain}\s*=\s*\{.*module\s*=\s*"([^"]+)"/,
+        { _, valor -> valor }
+    ).tokenize(org.gradle.api.Project.PATH_SEPARATOR).first()
 )
 
 enableFeaturePreview(enchancedGrphOrdering)
