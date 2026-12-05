@@ -27,12 +27,12 @@ if let data = try? Data(contentsOf: propArq), let texto = String(data: data, enc
     print("AVISO: Não foi possível ler gradle.properties em \(propArq.path)")
 }
 // Pega o nome do App e o caminho do TOML (formato properties: chave=valor sem aspas)
-let nomeApp: String = pegaValor(pattern: "projNome\\s*=\\s*(.*)", from: propTexto)
+let nomeApp: String = pegaValor(pattern: "proj.nome\\s*=\\s*(.*)", from: propTexto)
 let nome: String = nomeApp.isEmpty ? "Modelo" : nomeApp
 
 let libsDirRelativo: String = pegaValor(pattern: "libsDir\\s*=\\s*(.*)", from: propTexto)
 // Se não achar, usa o caminho padrão do submódulo que definimos
-let caminhoToml: String = libsDirRelativo.isEmpty ? "../gradle/libs.versions.toml" : libsDirRelativo
+let caminhoToml: String = libsDirRelativo.isEmpty ? "gradle/libs.versions.toml" : libsDirRelativo
 // Lê o libs.versions.toml a partir do caminho descoberto
 let tomlArq: URL = umbrellaDir.appendingPathComponent(caminhoToml)
 var tomlTexto: String = ""

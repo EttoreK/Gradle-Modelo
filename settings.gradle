@@ -1,10 +1,8 @@
 // Administração de dependências
 pluginManagement {
-    settingsDir.listFiles { File dir ->
-        dir.isDirectory() && new File(
-            dir, org.gradle.api.initialization.Settings.DEFAULT_SETTINGS_FILE
-        ).isFile()
-    }?.sort { it.name }?.each { includeBuild(it.name) } // dependência para lógica de build
+    settingsDir.listFiles { File dir -> dir.isDirectory() && new File(
+        dir, org.gradle.api.initialization.Settings.DEFAULT_SETTINGS_FILE
+    ).isFile()}?.sort { it.name }?.each { includeBuild(it.name) } // dependência pra lógica de build
     // Aonde buscar para cumprir as dependências
     repositories {
         google() // repositório oficial do google
@@ -64,7 +62,6 @@ enableFeaturePreview(typesafeProjectAccessors)
 rootProject.name = settingsDir.name // nome do diretório do projeto/diretório raiz
 // Nomes dos diretórios dos subprojetos são descobertos dinamicamente
 settingsDir.listFiles { File dir ->
-    dir.isDirectory() &&
-    new File(dir, org.gradle.api.Project.DEFAULT_BUILD_FILE).isFile() &&
+    dir.isDirectory() && new File(dir, org.gradle.api.Project.DEFAULT_BUILD_FILE).isFile() &&
     !new File(dir, org.gradle.api.initialization.Settings.DEFAULT_SETTINGS_FILE).isFile()
 }?.sort { it.name }?.each { include(it.name) }
