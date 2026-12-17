@@ -6,4 +6,5 @@ plugins {
 // Bibliotecas para serem usadas no código
 dependencies {
     implementation projects.bibControlador // depende de fulcro
+    // cppBib projects.bibControlador
 }
